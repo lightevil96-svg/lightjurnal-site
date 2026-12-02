@@ -14,10 +14,12 @@
  *      realtime pada canvas (hasil WebM di Chrome/Android, MP4 di Safari).
  *
  * Toleransi template: renderFrameAt boleh bernama lain (render, draw,
- * renderFrame, drawFrame, renderAt, drawAt, animate); template yang hanya
- * menggambar sekali saat dimuat tetap di-render sebagai video statis bila
- * punya <canvas>; setRenderPhotos boleh tidak ada bila template tidak
- * butuh foto.
+ * renderFrame, drawFrame, renderAt, drawAt, animate), boleh dideklarasikan
+ * dengan const/let (bukan hanya window.*), dan boleh didefinisikan
+ * belakangan (halaman menunggu sampai 8 detik, mis. setelah template
+ * memuat words.json); template yang hanya menggambar sekali saat dimuat
+ * tetap di-render sebagai video statis bila punya <canvas>; setRenderPhotos
+ * boleh tidak ada bila template tidak butuh foto.
  *
  * Tidak ada fetch ke server mana pun setelah halaman dimuat. Library
  * vendor/jszip.min.js (JSZip 3.10.1, MIT/GPL) dan vendor/mp4-muxer.js
@@ -268,9 +270,17 @@
     '  var FRAME_ALIASES=["render","draw","renderFrame","drawFrame","renderAt","drawAt","animate"];',
     '  var frameFnName="";',
     '  var resolveFrameFn=function(){',
-    '    if(typeof window.renderFrameAt==="function"){frameFnName="renderFrameAt";return window.renderFrameAt;}',
-    '    for(var i=0;i<FRAME_ALIASES.length;i++){var n=FRAME_ALIASES[i];if(typeof window[n]==="function"){frameFnName=n;return window[n];}}',
+    '    var names=["renderFrameAt"].concat(FRAME_ALIASES);',
+    '    for(var i=0;i<names.length;i++){var n=names[i];',
+    '      if(typeof window[n]==="function"){frameFnName=n;return window[n];}',
+    '      try{var v=eval(n);if(typeof v==="function"){frameFnName=n;return v;}}catch(e){}',
+    '    }',
     '    frameFnName="";return null;',
+    '  };',
+    '  var resolvePhotosFn=function(){',
+    '    if(typeof window.setRenderPhotos==="function")return window.setRenderPhotos;',
+    '    try{var v=eval("setRenderPhotos");if(typeof v==="function")return v;}catch(e){}',
+    '    return null;',
     '  };',
     '  var settle=function(){return new Promise(function(r){var done=false;var to=setTimeout(function(){if(!done){done=true;r();}},50);try{requestAnimationFrame(function(){requestAnimationFrame(function(){if(!done){done=true;clearTimeout(to);r();}});});}catch(e){}});};',
     '  window.addEventListener("message",function(ev){',
@@ -278,12 +288,13 @@
     '    if(!d||typeof d.type!=="string"||d.type.indexOf("lj-render-")!==0)return;',
     '    if(d.type==="lj-render-ping"){',
     '      var fn=resolveFrameFn();',
-    '      parent.postMessage({type:"lj-render-ready",hasRenderFrameAt:!!fn,frameFnName:frameFnName,hasSetRenderPhotos:typeof window.setRenderPhotos==="function",hasCanvas:!!canvasOf()},"*");',
+    '      parent.postMessage({type:"lj-render-ready",hasRenderFrameAt:!!fn,frameFnName:frameFnName,hasSetRenderPhotos:!!resolvePhotosFn(),hasCanvas:!!canvasOf()},"*");',
     '      return;',
     '    }',
     '    if(d.type==="lj-render-photos"){',
-    '      if(typeof window.setRenderPhotos!=="function"){parent.postMessage({type:"lj-render-photos-ok",id:d.id,skipped:true},"*");return;}',
-    '      try{var p=window.setRenderPhotos(d.photos||[]);Promise.resolve(p).then(function(){parent.postMessage({type:"lj-render-photos-ok",id:d.id},"*");},function(e){parent.postMessage({type:"lj-render-error",id:d.id,message:String(e&&e.message||e)},"*");});}',
+    '      var sp=resolvePhotosFn();',
+    '      if(!sp){parent.postMessage({type:"lj-render-photos-ok",id:d.id,skipped:true},"*");return;}',
+    '      try{var p=sp(d.photos||[]);Promise.resolve(p).then(function(){parent.postMessage({type:"lj-render-photos-ok",id:d.id},"*");},function(e){parent.postMessage({type:"lj-render-error",id:d.id,message:String(e&&e.message||e)},"*");});}',
     '      catch(e){parent.postMessage({type:"lj-render-error",id:d.id,message:String(e&&e.message||e)},"*");}',
     '      return;',
     '    }',
@@ -424,6 +435,21 @@
     var ready = waitForFrameMessage(function (d) { return d.type === 'lj-render-ready'; }, 10000);
     postToFrame({ type: 'lj-render-ping' });
     var info = await ready;
+    // Template bisa mendefinisikan fungsi frame belakangan (mis. setelah
+    // memuat words.json atau skrip async): tunggu sampai 8 detik sebelum
+    // menyatakan fungsi tidak ada.
+    var waitedMs = 0;
+    while (!info.hasRenderFrameAt && waitedMs < 8000) {
+      setStatus('Menunggu fungsi frame template…');
+      await sleep(500);
+      waitedMs += 500;
+      var again = waitForFrameMessage(function (d) { return d.type === 'lj-render-ready'; }, 10000);
+      postToFrame({ type: 'lj-render-ping' });
+      info = await again;
+    }
+    if (waitedMs > 0 && info.hasRenderFrameAt) {
+      log('Fungsi frame terdeteksi setelah menunggu ' + (waitedMs / 1000) + ' dtk.');
+    }
     state.hooks = info;
     if (info.frameFnName && info.frameFnName !== 'renderFrameAt') {
       log('Template memakai fungsi ' + info.frameFnName + ' sebagai renderFrameAt.');

@@ -25,9 +25,11 @@ Format yang sama dengan `.render` Alvareth-Bot:
     murni fungsi dari `t`), dan
   - `window.setRenderPhotos([dataUrl, …])` bila template butuh foto.
 - Nama lain untuk fungsi frame juga diterima: `render`, `draw`,
-  `renderFrame`, `drawFrame`, `renderAt`, `drawAt`, `animate`. Template
-  yang hanya menggambar sekali saat dimuat tetap di-render sebagai video
-  statis selama punya `<canvas>`.
+  `renderFrame`, `drawFrame`, `renderAt`, `drawAt`, `animate`. Fungsi boleh
+  dideklarasikan dengan `const`/`let` dan boleh didefinisikan belakangan
+  (halaman menunggu sampai 8 detik, mis. setelah memuat `words.json`).
+  Template yang hanya menggambar sekali saat dimuat tetap di-render sebagai
+  video statis selama punya `<canvas>`.
 - ZIP tanpa `manifest.json` tetap diterima bila berisi `render.html` /
   `index.html`; dipakai default 1080×1920, 30 fps, dan durasi diisi manual.
 - Aset relatif di dalam ZIP (gambar, CSS, JS) ikut dimuat dengan cara diubah

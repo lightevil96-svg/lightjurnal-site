@@ -24,8 +24,10 @@ Halaman utama (`/`) dan `/render/` menampilkan tool yang sama.
 - File HTML utama wajib menyediakan `window.renderFrameAt(t)` — menggambar
   frame untuk detik `t` — dan `window.setRenderPhotos([dataUrl, …])` bila
   template butuh foto. Nama lain untuk fungsi frame juga diterima (`render`,
-  `draw`, `renderFrame`, `drawFrame`, `renderAt`, `drawAt`, `animate`); template
-  yang hanya menggambar sekali saat dimuat tetap di-render sebagai video statis
+  `draw`, `renderFrame`, `drawFrame`, `renderAt`, `drawAt`, `animate`),
+  boleh dideklarasikan dengan `const`/`let`, dan boleh didefinisikan
+  belakangan (halaman menunggu sampai 8 detik); template yang hanya
+  menggambar sekali saat dimuat tetap di-render sebagai video statis
   selama punya `<canvas>`.
 - ZIP tanpa `manifest.json` tetap diterima; dipakai default 1080×1920,
   30 fps, durasi diisi manual.

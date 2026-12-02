@@ -150,7 +150,7 @@ test("template tanpa fungsi frame tapi punya canvas tetap di-render statis", asy
   await expect(page.locator("#manifest-info")).toBeVisible();
   await expect(page.locator("#manifest-kv")).toContainText("Template Statis");
   await expect(page.locator("#zip-error")).toBeEmpty();
-  await expect(page.locator("#btn-render")).toBeEnabled();
+  await expect(page.locator("#btn-render")).toBeEnabled({ timeout: 15000 });
   await page.locator("#btn-preview").click();
   await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
 });
@@ -172,9 +172,45 @@ test("template tanpa fungsi dan tanpa canvas menampilkan error yang bisa ditinda
     id: "tes-kosong", title: "Template Kosong", entry: "render.html",
     width: 160, height: 240, fps: 10, duration: 2, photoDescriptions: []
   }, "<!doctype html><p>Halo, saya bukan template render.</p>");
-  await expect(page.locator("#zip-error")).toContainText("renderFrameAt");
+  await expect(page.locator("#zip-error")).toContainText("renderFrameAt", { timeout: 15000 });
   await expect(page.locator("#zip-error")).toContainText("window.renderFrameAt = function");
   await expect(page.locator("#btn-render")).toBeDisabled();
+});
+
+test("renderFrameAt yang dideklarasikan dengan const tetap terdeteksi", async ({ page }) => {
+  await loadInlineZip(page, {
+    id: "tes-const", title: "Template Const", entry: "render.html",
+    width: 160, height: 240, fps: 10, duration: 2, photoDescriptions: []
+  },
+  "<!doctype html><canvas id=c width=160 height=240></canvas><script>" +
+  "const renderFrameAt=function(t){var c=document.getElementById('c').getContext('2d');" +
+  "c.fillStyle='hsl('+((t*20)%360)+',70%,50%)';c.fillRect(0,0,160,240);};" +
+  "window.setRenderPhotos=function(){};<\/script>");
+  await expect(page.locator("#manifest-info")).toBeVisible();
+  await expect(page.locator("#manifest-kv")).toContainText("Template Const");
+  await expect(page.locator("#zip-error")).toBeEmpty();
+  await expect(page.locator("#btn-render")).toBeEnabled();
+  await page.locator("#btn-preview").click();
+  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+});
+
+test("renderFrameAt yang didefinisikan belakangan (async) tetap ditunggu", async ({ page }) => {
+  await loadInlineZip(page, {
+    id: "tes-lambat", title: "Template Lambat", entry: "render.html",
+    width: 160, height: 240, fps: 10, duration: 2, photoDescriptions: []
+  },
+  "<!doctype html><canvas id=c width=160 height=240></canvas><script>" +
+  "window.setRenderPhotos=function(){};" +
+  "setTimeout(function(){" +
+  "window.renderFrameAt=function(t){var c=document.getElementById('c').getContext('2d');" +
+  "c.fillStyle='hsl('+((t*20)%360)+',70%,50%)';c.fillRect(0,0,160,240);};" +
+  "},1500);<\/script>");
+  await expect(page.locator("#manifest-info")).toBeVisible();
+  await expect(page.locator("#manifest-kv")).toContainText("Template Lambat");
+  await expect(page.locator("#zip-error")).toBeEmpty();
+  await expect(page.locator("#btn-render")).toBeEnabled();
+  await page.locator("#btn-preview").click();
+  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
 });
 
 test("manifest di atas batas lama (600 detik, 6000 frame) diterima tanpa batasan", async ({ page }) => {
