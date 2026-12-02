@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d31">
+  <meta name="description" content="Render Animasi LightJurnal — ubah paket ZIP template animasi (manifest.json + render.html) menjadi video MP4 langsung di perangkatmu. Tanpa server, tanpa unggah.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://lightjurnal.my.id/render/">
+  <title>Render Animasi — LightJurnal</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LightJurnal">
+  <meta property="og:title" content="Render Animasi — LightJurnal">
+  <meta property="og:description" content="ZIP template animasi jadi MP4, dirender sepenuhnya di HP atau perangkatmu. Tanpa server, tanpa unggah.">
+  <meta property="og:url" content="https://lightjurnal.my.id/render/">
+  <link rel="stylesheet" href="render.css">
+  <script src="vendor/jszip.min.js" defer></script>
+  <script src="vendor/mp4-muxer.js" defer></script>
+  <script src="render.js" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="back" href="../">← LightJurnal</a>
+      <span class="brand">Render Animasi<small>CLIENT-SIDE · MP4</small></span>
+    </header>
+
+    <h1>ZIP animasi jadi MP4, di perangkatmu sendiri</h1>
+    <p class="lede">Unggah paket ZIP template animasi (<strong>manifest.json + render.html</strong>, format yang sama dengan <strong>.render</strong> Alvareth-Bot), lalu render jadi video. <strong>Tidak ada server:</strong> ZIP, foto, dan hasil tidak pernah diunggah — semua dibaca, digambar, dan dienkode oleh CPU/GPU HP atau laptop yang membuka halaman ini. Template dijalankan di dalam iframe sandbox, terpisah dari data jurnalmu.</p>
+
+    <section class="card" aria-labelledby="cap-title">
+      <h2 id="cap-title">Kemampuan perangkat ini</h2>
+      <p class="hint">Dicek otomatis saat halaman dibuka. Render tercepat memakai WebCodecs (H.264) + MP4; bila tidak tersedia, halaman memakai perekam canvas realtime sebagai cadangan.</p>
+      <div class="badges" id="cap-badges" aria-live="polite">
+        <span class="badge">Memeriksa…</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="zip-title">
+      <h2 id="zip-title"><span class="step">1</span>Pilih paket ZIP animasi</h2>
+      <p class="hint">Satu ZIP berisi manifest.json dan render.html (boleh di dalam satu folder). ZIP tanpa manifest tetap bisa dipakai — isi durasi manual di langkah 2.</p>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih file ZIP animasi">
+        <strong>Ketuk untuk memilih file .zip</strong>
+        <span>atau seret ZIP ke sini · maks. 300 detik, maks. 18.000 frame, foto maks. 12</span>
+      </div>
+      <input id="zip-input" type="file" accept=".zip,application/zip" hidden>
+      <p class="file-meta" id="zip-meta">Belum ada ZIP dipilih.</p>
+      <div class="error-box" id="zip-error" role="alert"></div>
+      <div id="manifest-info" hidden>
+        <dl class="kv" id="manifest-kv"></dl>
+        <div class="grid cols-3" id="manifest-overrides" hidden>
+          <label class="field">Durasi (detik)
+            <input type="number" id="opt-duration" min="1" max="300" step="0.1" value="5">
+            <span class="note">ZIP ini tanpa manifest, jadi durasi diisi manual.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="photo-card" aria-labelledby="photo-title" hidden>
+      <h2 id="photo-title"><span class="step">2</span>Foto untuk template</h2>
+      <p class="hint">Template ini meminta foto. Pilih satu foto per slot, sesuai deskripsinya. Foto hanya dipakai di perangkat ini.</p>
+      <div class="photo-grid" id="photo-grid"></div>
+    </section>
+
+    <section class="card" aria-labelledby="out-title">
+      <h2 id="out-title"><span class="step">3</span>Pengaturan hasil &amp; render</h2>
+      <p class="hint">Durasi, rasio, dan frame rate mengikuti manifest template. Yang bisa diubah hanya ukuran hasil dan kualitas enkode.</p>
+      <div class="grid cols-3">
+        <label class="field">Ukuran hasil
+          <select id="opt-scale">
+            <option value="1" selected>Asli (sesuai manifest)</option>
+            <option value="720">Sisi terpanjang 720 px</option>
+            <option value="480">Sisi terpanjang 480 px</option>
+          </select>
+          <span class="note" id="scale-note">—</span>
+        </label>
+        <label class="field">Kualitas
+          <select id="opt-quality">
+            <option value="low">Rendah · ±4 Mbps</option>
+            <option value="mid" selected>Sedang · ±8 Mbps</option>
+            <option value="high">Tinggi · ±16 Mbps</option>
+          </select>
+          <span class="note" id="quality-note">Bitrate menyesuaikan jumlah piksel.</span>
+        </label>
+        <label class="field">Audio dari ZIP
+          <select id="opt-audio">
+            <option value="auto" selected>Otomatis (pakai audio template bila ada)</option>
+            <option value="off">Tanpa audio</option>
+          </select>
+          <span class="note" id="audio-note">Tidak ada audio di ZIP ini.</span>
+        </label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn-secondary" id="btn-preview" disabled>▶ Preview</button>
+        <button class="btn-primary" id="btn-render" disabled>Render jadi MP4</button>
+        <button class="btn-danger" id="btn-cancel" disabled>Batalkan</button>
+      </div>
+      <div class="stage-wrap" style="margin-top:16px">
+        <div class="stage" id="stage">
+          <div class="stage-empty" id="stage-empty">Preview muncul di sini setelah ZIP dimuat.</div>
+          <iframe id="stage-frame" title="Preview animasi" sandbox="allow-scripts" hidden></iframe>
+        </div>
+        <div class="stage-side">
+          <div class="progress" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><span id="progress-fill"></span></div>
+          <p class="status" id="render-status" aria-live="polite">Siap.</p>
+          <div class="log" id="render-log" aria-live="off"></div>
+          <div class="result" id="render-result" hidden>
+            <h3 style="margin:14px 0 8px;font-size:15px">Hasil render</h3>
+            <video id="result-video" controls playsinline></video>
+            <p class="file-meta" id="result-meta"></p>
+            <a class="btn-primary dl" id="result-download" href="#" download style="display:inline-block;text-decoration:none;padding:11px 18px;border-radius:9px">Unduh MP4</a>
+            <a class="btn-secondary dl" id="result-audio-dl" href="#" download hidden style="display:inline-block;text-decoration:none;padding:11px 18px;border-radius:9px;margin-left:8px">Unduh audio (WAV)</a>
+          </div>
+        </div>
+      </div>
+      <div class="error-box" id="render-error" role="alert"></div>
+    </section>
+
+    <section class="card" aria-labelledby="faq-title">
+      <h2 id="faq-title">Cara kerja &amp; format yang didukung</h2>
+      <details class="faq" open>
+        <summary>Render-nya benar-benar di HP-ku?</summary>
+        <p>Ya. Halaman ini tidak punya server. Setelah halaman dimuat, yang bekerja hanya browser di perangkatmu: JSZip membuka ZIP, iframe menggambar tiap frame di canvas, lalu WebCodecs (encoder H.264 bawaan perangkat) mengubah frame jadi MP4. Di HP kentang, render 1080×1920 akan lebih lambat — turunkan ke 720 px bila perlu. Matikan tab lain agar CPU/GPU lega.</p>
+      </details>
+      <details class="faq">
+        <summary>Format ZIP template seperti apa?</summary>
+        <p>Format yang sama dengan <code>.render</code> Alvareth-Bot: <code>manifest.json</code> + file HTML utama (<code>render.html</code>), dengan kontrak:</p>
+        <ul>
+          <li><code>manifest.json</code>: <code>id</code>, <code>title</code>, <code>entry</code> (mis. <code>render.html</code>), <code>width</code>, <code>height</code>, <code>fps</code>, <code>duration</code> (detik), <code>photoDescriptions</code> (daftar deskripsi foto), <code>audioFile</code> (mis. <code>narasi.wav</code>, opsional).</li>
+          <li><code>render.html</code> wajib menyediakan <code>window.renderFrameAt(t)</code> — menggambar frame untuk detik <code>t</code> — dan <code>window.setRenderPhotos([dataUrl, …])</code>.</li>
+          <li>Aset relatif di dalam ZIP (gambar, CSS, JS) ikut dimuat; font eksternal dari internet tidak dijamin tampil offline.</li>
+        </ul>
+      </details>
+      <details class="faq">
+        <summary>MP4 atau WebM?</summary>
+        <p>Utamanya <strong>MP4 (H.264 + AAC)</strong> lewat WebCodecs. Di perangkat tanpa WebCodecs, halaman memakai perekam canvas realtime dan hasilnya <strong>WebM</strong> (Chrome/Android) atau <strong>MP4</strong> (Safari) — ditulis apa adanya di nama file hasil. Mode cadangan ini berjalan selama durasi video (realtime), bukan secepat perangkat.</p>
+      </details>
+      <details class="faq">
+        <summary>Apakah ZIP dan fotoku aman?</summary>
+        <p>File hanya dibaca di memori browser perangkatmu dan tidak dikirim ke mana pun — halaman ini tidak memanggil API apa pun. Template dijalankan di iframe <code>sandbox</code> tanpa akses ke data situs ini (termasuk jurnal trading di localStorage). Tetap render hanya ZIP dari sumber yang kamu percaya, seperti halnya membuka file HTML dari orang lain.</p>
+      </details>
+      <details class="faq">
+        <summary>Batasan</summary>
+        <ul>
+          <li>Durasi maks. 300 detik, total frame maks. 18.000, ukuran canvas 64–2160 px per sisi, foto maks. 12.</li>
+          <li>Template harus deterministik per waktu (<code>renderFrameAt(t)</code> murni fungsi dari <code>t</code>); animasi yang bergantung pada jam berjalan tidak akan terekam dengan benar.</li>
+          <li>Audio dari ZIP di-mux sebagai AAC bila perangkat mendukung AudioEncoder; bila tidak, video tetap jadi dan audionya bisa diunduh terpisah sebagai WAV dari halaman hasil.</li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="site">
+      <span>LightJurnal · <a href="../">Kembali ke jurnal</a> · Render Animasi berjalan sepenuhnya di perangkatmu, tanpa server.</span>
+    </footer>
+  </div>
+</body>
+</html>

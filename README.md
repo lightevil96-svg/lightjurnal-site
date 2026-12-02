@@ -16,6 +16,7 @@ TradeLog adalah jurnal trading pribadi berbasis HTML, CSS, dan JavaScript murni.
 - Ekspor CSV serta backup/restore JSON.
 - Tampilan responsif untuk desktop dan ponsel.
 - Data tersimpan di localStorage browser.
+- **Render Animasi** (`/render/`): ubah paket ZIP template animasi (manifest.json + render.html, format yang sama dengan `.render` Alvareth-Bot) menjadi video MP4 langsung di perangkat pengguna — tanpa server dan tanpa unggah. Lihat `render/README.md`.
 
 ## Cara menggunakan
 
