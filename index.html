@@ -2,94 +2,157 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d31">
-  <meta name="description" content="LightJurnal adalah trading journal online untuk mencatat transaksi, menganalisis performa, menghitung risiko, dan meninjau laporan MetaTrader 5.">
+  <meta name="description" content="Render Animasi LightJurnal — ubah paket ZIP template animasi (manifest.json + render.html) menjadi video MP4 langsung di perangkatmu. Tanpa server, tanpa unggah.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://lightjurnal.my.id/">
-  <title>LightJurnal — Trading Journal & Analisis Trading</title>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "LightJurnal",
-    "url": "https://lightjurnal.my.id/",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "inLanguage": "id-ID",
-    "description": "Aplikasi jurnal trading berbasis web untuk mencatat transaksi, mengevaluasi performa, mengelola risiko, dan meninjau laporan MetaTrader 5.",
-    "featureList": [
-      "Jurnal dan riwayat transaksi trading",
-      "Analisis performa dan win rate",
-      "Kalkulator risiko trading",
-      "Impor dan tinjau laporan MetaTrader 5",
-      "Penyimpanan data jurnal secara lokal di perangkat pengguna"
-    ]
-  }
-  </script>
+  <title>Render Animasi — LightJurnal</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LightJurnal">
-  <meta property="og:title" content="LightJurnal — Trading Journal">
-  <meta property="og:description" content="Ruang kerja trading untuk mencatat transaksi, membaca performa, mengelola risiko, dan meninjau laporan MetaTrader 5.">
+  <meta property="og:title" content="Render Animasi — LightJurnal">
+  <meta property="og:description" content="ZIP template animasi jadi MP4, dirender sepenuhnya di HP atau perangkatmu. Tanpa server, tanpa unggah.">
   <meta property="og:url" content="https://lightjurnal.my.id/">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="LightJurnal — Trading Journal">
-  <meta name="twitter:description" content="Ruang kerja trading untuk mencatat transaksi, membaca performa, mengelola risiko, dan meninjau laporan MetaTrader 5.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
-  <script src="mt5-journal.js" defer></script>
-  <script src="video-studio.js" defer></script>
+  <link rel="stylesheet" href="render/render.css">
+  <script src="render/vendor/jszip.min.js" defer></script>
+  <script src="render/vendor/mp4-muxer.js" defer></script>
+  <script src="render/render.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="sidebar-scrim" id="sidebar-scrim"></div>
-    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
-      <a class="brand" href="#" data-page-link="overview" aria-label="LightJurnal, halaman ringkasan">
-        <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 25.5 13.1 17l5.7 4.7L30.5 8.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.5 8.5h8v8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="brand-copy"><strong>LightJurnal</strong><small>TRADING JOURNAL</small></span>
-      </a>
-      <div class="workspace-label">RUANG KERJA</div>
-      <nav class="nav-list" aria-label="Menu workspace">
-        <button class="nav-item is-active" data-page="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span>Ringkasan</span></button>
-        <button class="nav-item" data-page="trades"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4m-3 13 3 3 3-3"/></svg></span><span>Riwayat Trade</span><span class="nav-count" id="nav-trade-count">0</span></button>
-        <button class="nav-item" data-page="analytics"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V12M10 19.5V5M16 19.5V9M22 19.5V3"/></svg></span><span>Performa</span></button>
-        <button class="nav-item" data-page="risk"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8z"/><path d="M12 8v8m-4-4h8"/></svg></span><span>Kalkulator Risiko</span></button>
-        <button class="nav-item" data-page="mt5"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l2.2-5 4.6 10 2.2-5H20"/><path d="M4 4.5h16M4 19.5h16" opacity=".45"/></svg></span><span>Analisis</span><span class="nav-count">TOOLS</span></button>
-        <button class="nav-item" data-page="video-studio"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><span>Video Studio</span><span class="nav-count">NEW</span></button>
-        <a class="nav-item" href="/render/"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 17l5-5 4 4 6-7 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Render Animasi</span><span class="nav-count">BETA</span></a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="sidebar-note">
-          <span class="note-icon">✳</span>
-          <div><strong>Proses di atas hasil</strong><p>Catat keputusan. Evaluasi dengan jujur. Perbaiki satu hal setiap sesi.</p></div>
-        </div>
-        <button class="nav-item settings-link" data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-2 3.4-2.2-.5a8 8 0 0 1-1.8 1l-.7 2.1h-4l-.7-2.1a8 8 0 0 1-1.8-1l-2.2.5-2-3.4 1.1-1.9a8 8 0 0 1 0-2.1l-1.1-1.9 2-3.4 2.2.5a8 8 0 0 1 1.8-1l.7-2.1h4l.7 2.1a8 8 0 0 1 1.8 1l2.2-.5 2 3.4-1.1 1.9a8 8 0 0 1-.1 2.1Z" transform="translate(0 -1) scale(.92)"/></svg></span><span>Pengaturan & Cadangan</span></button>
-        <div class="profile-mini"><span class="avatar">LJ</span><div><strong>Jurnal Pribadi</strong><small>Data tersimpan lokal</small></div><span class="local-dot" title="Data tersimpan di browser"></span></div>
-      </div>
-    </aside>
+  <div class="wrap">
+    <header class="topbar">
+      <span class="brand">Render Animasi<small>CLIENT-SIDE · MP4</small></span>
+    </header>
 
-    <div class="main-shell">
-      <header class="topbar">
-        <button class="icon-button menu-toggle" id="menu-toggle" aria-label="Buka navigasi"><span>☰</span></button>
-        <div class="topbar-heading"><p class="eyebrow">LIGHTJURNAL / WORKSPACE</p><h1 id="page-title">Ringkasan</h1></div>
-        <div class="topbar-actions"><div class="today-chip"><span class="today-dot"></span><span id="today-date">Hari ini</span></div><button class="button button-primary" data-action="new-trade"><span class="button-plus">＋</span> Catat Trade</button></div>
-      </header>
-      <main id="page-content" tabindex="-1"></main>
-      <section class="seo-summary" aria-labelledby="seo-summary-title">
-        <h2 id="seo-summary-title">LightJurnal — Jurnal Trading Online</h2>
-        <p>LightJurnal adalah ruang kerja jurnal trading berbasis web untuk membantu trader mencatat transaksi, meninjau hasil, dan mengevaluasi proses trading secara terstruktur. Gunakan riwayat trade, ringkasan performa, win rate, kurva ekuitas, serta kalkulator risiko untuk memahami keputusan trading.</p>
-        <p>LightJurnal juga menyediakan fitur analisis pasar dan peninjauan laporan MetaTrader 5 (MT5). Data jurnal pribadi disimpan di browser pada perangkat pengguna, sehingga pengguna perlu melakukan ekspor cadangan secara berkala.</p>
-      </section>
-      <footer class="app-footer"><span>LightJurnal <span class="footer-dot">•</span> Trading journal pribadi</span><span>Data tersimpan di perangkat ini <span class="footer-dot">•</span> <a href="/light-v/">Profil Light V</a> <span class="footer-dot">•</span> <a href="/render/">Render Animasi</a></span></footer>
-    </div>
+    <h1>ZIP animasi jadi MP4, di perangkatmu sendiri</h1>
+    <p class="lede">Unggah paket ZIP template animasi (<strong>manifest.json + render.html</strong>, format yang sama dengan <strong>.render</strong> Alvareth-Bot), lalu render jadi video. <strong>Tidak ada server:</strong> ZIP, foto, dan hasil tidak pernah diunggah — semua dibaca, digambar, dan dienkode oleh CPU/GPU HP atau laptop yang membuka halaman ini. Template dijalankan di dalam iframe sandbox, terpisah dari data situs lain.</p>
+
+    <section class="card" aria-labelledby="cap-title">
+      <h2 id="cap-title">Kemampuan perangkat ini</h2>
+      <p class="hint">Dicek otomatis saat halaman dibuka. Render tercepat memakai WebCodecs (H.264) + MP4; bila tidak tersedia, halaman memakai perekam canvas realtime sebagai cadangan.</p>
+      <div class="badges" id="cap-badges" aria-live="polite">
+        <span class="badge">Memeriksa…</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="zip-title">
+      <h2 id="zip-title"><span class="step">1</span>Pilih paket ZIP animasi</h2>
+      <p class="hint">Satu ZIP berisi manifest.json dan render.html (boleh di dalam satu folder). ZIP tanpa manifest tetap bisa dipakai — isi durasi manual di langkah 2.</p>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih file ZIP animasi">
+        <strong>Ketuk untuk memilih file .zip</strong>
+        <span>atau seret ZIP ke sini · maks. 300 detik, maks. 18.000 frame, foto maks. 12</span>
+      </div>
+      <input id="zip-input" type="file" accept=".zip,application/zip" hidden>
+      <p class="file-meta" id="zip-meta">Belum ada ZIP dipilih.</p>
+      <div class="error-box" id="zip-error" role="alert"></div>
+      <div id="manifest-info" hidden>
+        <dl class="kv" id="manifest-kv"></dl>
+        <div class="grid cols-3" id="manifest-overrides" hidden>
+          <label class="field">Durasi (detik)
+            <input type="number" id="opt-duration" min="1" max="300" step="0.1" value="5">
+            <span class="note">ZIP ini tanpa manifest, jadi durasi diisi manual.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="photo-card" aria-labelledby="photo-title" hidden>
+      <h2 id="photo-title"><span class="step">2</span>Foto untuk template</h2>
+      <p class="hint">Template ini meminta foto. Pilih satu foto per slot, sesuai deskripsinya. Foto hanya dipakai di perangkat ini.</p>
+      <div class="photo-grid" id="photo-grid"></div>
+    </section>
+
+    <section class="card" aria-labelledby="out-title">
+      <h2 id="out-title"><span class="step">3</span>Pengaturan hasil &amp; render</h2>
+      <p class="hint">Durasi, rasio, dan frame rate mengikuti manifest template. Yang bisa diubah hanya ukuran hasil dan kualitas enkode.</p>
+      <div class="grid cols-3">
+        <label class="field">Ukuran hasil
+          <select id="opt-scale">
+            <option value="1" selected>Asli (sesuai manifest)</option>
+            <option value="720">Sisi terpanjang 720 px</option>
+            <option value="480">Sisi terpanjang 480 px</option>
+          </select>
+          <span class="note" id="scale-note">—</span>
+        </label>
+        <label class="field">Kualitas
+          <select id="opt-quality">
+            <option value="low">Rendah · ±4 Mbps</option>
+            <option value="mid" selected>Sedang · ±8 Mbps</option>
+            <option value="high">Tinggi · ±16 Mbps</option>
+          </select>
+          <span class="note" id="quality-note">Bitrate menyesuaikan jumlah piksel.</span>
+        </label>
+        <label class="field">Audio dari ZIP
+          <select id="opt-audio">
+            <option value="auto" selected>Otomatis (pakai audio template bila ada)</option>
+            <option value="off">Tanpa audio</option>
+          </select>
+          <span class="note" id="audio-note">Tidak ada audio di ZIP ini.</span>
+        </label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn-secondary" id="btn-preview" disabled>▶ Preview</button>
+        <button class="btn-primary" id="btn-render" disabled>Render jadi MP4</button>
+        <button class="btn-danger" id="btn-cancel" disabled>Batalkan</button>
+      </div>
+      <div class="stage-wrap" style="margin-top:16px">
+        <div class="stage" id="stage">
+          <div class="stage-empty" id="stage-empty">Preview muncul di sini setelah ZIP dimuat.</div>
+          <iframe id="stage-frame" title="Preview animasi" sandbox="allow-scripts" hidden></iframe>
+        </div>
+        <div class="stage-side">
+          <div class="progress" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><span id="progress-fill"></span></div>
+          <p class="status" id="render-status" aria-live="polite">Siap.</p>
+          <div class="log" id="render-log" aria-live="off"></div>
+          <div class="result" id="render-result" hidden>
+            <h3 style="margin:14px 0 8px;font-size:15px">Hasil render</h3>
+            <video id="result-video" controls playsinline></video>
+            <p class="file-meta" id="result-meta"></p>
+            <a class="btn-primary dl" id="result-download" href="#" download style="display:inline-block;text-decoration:none;padding:11px 18px;border-radius:9px">Unduh MP4</a>
+            <a class="btn-secondary dl" id="result-audio-dl" href="#" download hidden style="display:inline-block;text-decoration:none;padding:11px 18px;border-radius:9px;margin-left:8px">Unduh audio (WAV)</a>
+          </div>
+        </div>
+      </div>
+      <div class="error-box" id="render-error" role="alert"></div>
+    </section>
+
+    <section class="card" aria-labelledby="faq-title">
+      <h2 id="faq-title">Cara kerja &amp; format yang didukung</h2>
+      <details class="faq" open>
+        <summary>Render-nya benar-benar di HP-ku?</summary>
+        <p>Ya. Halaman ini tidak punya server. Setelah halaman dimuat, yang bekerja hanya browser di perangkatmu: JSZip membuka ZIP, iframe menggambar tiap frame di canvas, lalu WebCodecs (encoder H.264 bawaan perangkat) mengubah frame jadi MP4. Di HP kentang, render 1080×1920 akan lebih lambat — turunkan ke 720 px bila perlu. Matikan tab lain agar CPU/GPU lega.</p>
+      </details>
+      <details class="faq">
+        <summary>Format ZIP template seperti apa?</summary>
+        <p>Format yang sama dengan <code>.render</code> Alvareth-Bot: <code>manifest.json</code> + file HTML utama (<code>render.html</code>), dengan kontrak:</p>
+        <ul>
+          <li><code>manifest.json</code>: <code>id</code>, <code>title</code>, <code>entry</code> (mis. <code>render.html</code>), <code>width</code>, <code>height</code>, <code>fps</code>, <code>duration</code> (detik), <code>photoDescriptions</code> (daftar deskripsi foto), <code>audioFile</code> (mis. <code>narasi.wav</code>, opsional).</li>
+          <li><code>render.html</code> wajib menyediakan <code>window.renderFrameAt(t)</code> — menggambar frame untuk detik <code>t</code> — dan <code>window.setRenderPhotos([dataUrl, …])</code>.</li>
+          <li>Aset relatif di dalam ZIP (gambar, CSS, JS) ikut dimuat; font eksternal dari internet tidak dijamin tampil offline.</li>
+        </ul>
+      </details>
+      <details class="faq">
+        <summary>MP4 atau WebM?</summary>
+        <p>Utamanya <strong>MP4 (H.264 + AAC)</strong> lewat WebCodecs. Di perangkat tanpa WebCodecs, halaman memakai perekam canvas realtime dan hasilnya <strong>WebM</strong> (Chrome/Android) atau <strong>MP4</strong> (Safari) — ditulis apa adanya di nama file hasil. Mode cadangan ini berjalan selama durasi video (realtime), bukan secepat perangkat.</p>
+      </details>
+      <details class="faq">
+        <summary>Apakah ZIP dan fotoku aman?</summary>
+        <p>File hanya dibaca di memori browser perangkatmu dan tidak dikirim ke mana pun — halaman ini tidak memanggil API apa pun. Template dijalankan di iframe <code>sandbox</code> tanpa akses ke data situs ini. Tetap render hanya ZIP dari sumber yang kamu percaya, seperti halnya membuka file HTML dari orang lain.</p>
+      </details>
+      <details class="faq">
+        <summary>Batasan</summary>
+        <ul>
+          <li>Durasi maks. 300 detik, total frame maks. 18.000, ukuran canvas 64–2160 px per sisi, foto maks. 12.</li>
+          <li>Template harus deterministik per waktu (<code>renderFrameAt(t)</code> murni fungsi dari <code>t</code>); animasi yang bergantung pada jam berjalan tidak akan terekam dengan benar.</li>
+          <li>Audio dari ZIP di-mux sebagai AAC bila perangkat mendukung AudioEncoder; bila tidak, video tetap jadi dan audionya bisa diunduh terpisah sebagai WAV dari halaman hasil.</li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="site">
+      <span>LightJurnal · Render Animasi berjalan sepenuhnya di perangkatmu, tanpa server.</span>
+    </footer>
   </div>
-  <div id="modal-root"></div>
-  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
-  <input id="import-file" type="file" accept=".json,application/json" hidden>
 </body>
 </html>

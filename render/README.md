@@ -1,12 +1,14 @@
 # Render Animasi — LightJurnal
 
-Halaman mandiri di `https://lightjurnal.my.id/render/` yang mengubah paket ZIP
-template animasi menjadi video MP4 — **sepenuhnya di perangkat yang membuka
-halaman** (HP/laptop), tanpa server dan tanpa mengunggah file apa pun.
+Situs Render Animasi LightJurnal — halaman utama di
+`https://lightjurnal.my.id/` (salinan yang sama juga di `/render/`) yang
+mengubah paket ZIP template animasi menjadi video MP4 — **sepenuhnya di
+perangkat yang membuka halaman** (HP/laptop), tanpa server dan tanpa
+mengunggah file apa pun.
 
 ## Cara pakai
 
-1. Buka `/render/`, pilih file `.zip` template.
+1. Buka situsnya, pilih file `.zip` template.
 2. Isi slot foto bila template memintanya.
 3. Tekan **Preview** untuk memeriksa animasi, lalu **Render jadi MP4**.
 4. Unduh hasilnya dari halaman yang sama.
@@ -32,7 +34,8 @@ Batasan: durasi maks. 300 detik, total frame maks. 18.000, ukuran canvas
 
 ## Cara kerja (arsitektur)
 
-- `render/index.html` + `render/render.css` + `render/render.js`: UI dan logika.
+- Halaman utama (`index.html` di root, salinan di `render/index.html`) +
+  `render/render.css` + `render/render.js`: UI dan logika.
   Vanilla HTML/CSS/JS, tanpa build, tanpa panggilan API.
 - `render/vendor/jszip.min.js`: JSZip 3.10.1 (MIT/GPL) — membuka ZIP di browser.
 - `render/vendor/mp4-muxer.js`: mp4-muxer (MIT) — me-mux chunk H.264 + AAC

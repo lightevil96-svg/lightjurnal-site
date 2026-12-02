@@ -2,7 +2,17 @@
 
 ## Product identity
 
-LightJurnal is a personal trading journal and read-only MT5 companion. It should feel like a carefully crafted financial tool: calm, precise, legible, fast, and trustworthy. Do not turn it into a generic SaaS landing page or an AI-themed dashboard.
+LightJurnal is a client-side animation render tool: it turns a ZIP animation
+template (manifest.json + render.html, the same format as Alvareth-Bot
+`.render`) into an MP4 video entirely on the visitor's own device — no
+server, no upload. It should feel like a precise, trustworthy tool: calm,
+legible, fast, and honest about what the device can and cannot encode.
+
+The old trading-journal, MT5 companion, and Video Studio sources remain in
+this repo but are no longer linked from any page; the site is render-only.
+Do not reintroduce journal navigation, journal data, or trading features
+unless the owner explicitly asks. The journal's browser-local data model and
+localStorage keys are untouched by the render pages.
 
 ## Existing architecture
 

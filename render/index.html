@@ -22,12 +22,11 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a class="back" href="../">← LightJurnal</a>
       <span class="brand">Render Animasi<small>CLIENT-SIDE · MP4</small></span>
     </header>
 
     <h1>ZIP animasi jadi MP4, di perangkatmu sendiri</h1>
-    <p class="lede">Unggah paket ZIP template animasi (<strong>manifest.json + render.html</strong>, format yang sama dengan <strong>.render</strong> Alvareth-Bot), lalu render jadi video. <strong>Tidak ada server:</strong> ZIP, foto, dan hasil tidak pernah diunggah — semua dibaca, digambar, dan dienkode oleh CPU/GPU HP atau laptop yang membuka halaman ini. Template dijalankan di dalam iframe sandbox, terpisah dari data jurnalmu.</p>
+    <p class="lede">Unggah paket ZIP template animasi (<strong>manifest.json + render.html</strong>, format yang sama dengan <strong>.render</strong> Alvareth-Bot), lalu render jadi video. <strong>Tidak ada server:</strong> ZIP, foto, dan hasil tidak pernah diunggah — semua dibaca, digambar, dan dienkode oleh CPU/GPU HP atau laptop yang membuka halaman ini. Template dijalankan di dalam iframe sandbox, terpisah dari data situs lain.</p>
 
     <section class="card" aria-labelledby="cap-title">
       <h2 id="cap-title">Kemampuan perangkat ini</h2>
@@ -139,7 +138,7 @@
       </details>
       <details class="faq">
         <summary>Apakah ZIP dan fotoku aman?</summary>
-        <p>File hanya dibaca di memori browser perangkatmu dan tidak dikirim ke mana pun — halaman ini tidak memanggil API apa pun. Template dijalankan di iframe <code>sandbox</code> tanpa akses ke data situs ini (termasuk jurnal trading di localStorage). Tetap render hanya ZIP dari sumber yang kamu percaya, seperti halnya membuka file HTML dari orang lain.</p>
+        <p>File hanya dibaca di memori browser perangkatmu dan tidak dikirim ke mana pun — halaman ini tidak memanggil API apa pun. Template dijalankan di iframe <code>sandbox</code> tanpa akses ke data situs ini. Tetap render hanya ZIP dari sumber yang kamu percaya, seperti halnya membuka file HTML dari orang lain.</p>
       </details>
       <details class="faq">
         <summary>Batasan</summary>
@@ -152,7 +151,7 @@
     </section>
 
     <footer class="site">
-      <span>LightJurnal · <a href="../">Kembali ke jurnal</a> · Render Animasi berjalan sepenuhnya di perangkatmu, tanpa server.</span>
+      <span>LightJurnal · Render Animasi berjalan sepenuhnya di perangkatmu, tanpa server.</span>
     </footer>
   </div>
 </body>
