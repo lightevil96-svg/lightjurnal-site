@@ -128,7 +128,7 @@
         <p>Format yang sama dengan <code>.render</code> Alvareth-Bot: <code>manifest.json</code> + file HTML utama (<code>render.html</code>), dengan kontrak:</p>
         <ul>
           <li><code>manifest.json</code>: <code>id</code>, <code>title</code>, <code>entry</code> (mis. <code>render.html</code>), <code>width</code>, <code>height</code>, <code>fps</code>, <code>duration</code> (detik), <code>photoDescriptions</code> (daftar deskripsi foto), <code>audioFile</code> (mis. <code>narasi.wav</code>, opsional).</li>
-          <li><code>render.html</code> wajib menyediakan <code>window.renderFrameAt(t)</code> — menggambar frame untuk detik <code>t</code> — dan <code>window.setRenderPhotos([dataUrl, …])</code>.</li>
+          <li><code>render.html</code> menyediakan <code>window.renderFrameAt(t)</code> — menggambar frame untuk detik <code>t</code> — dan <code>window.setRenderPhotos([dataUrl, …])</code> bila template butuh foto. Nama lain untuk fungsi frame juga diterima: <code>render</code>, <code>draw</code>, <code>renderFrame</code>, <code>drawFrame</code>, <code>renderAt</code>, <code>drawAt</code>, <code>animate</code>. Template yang hanya menggambar sekali saat dimuat tetap bisa di-render sebagai video statis selama punya <code>&lt;canvas&gt;</code>.</li>
           <li>Aset relatif di dalam ZIP (gambar, CSS, JS) ikut dimuat; font eksternal dari internet tidak dijamin tampil offline.</li>
         </ul>
       </details>

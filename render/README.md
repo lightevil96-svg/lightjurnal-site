@@ -23,7 +23,11 @@ Format yang sama dengan `.render` Alvareth-Bot:
 - File HTML utama wajib menyediakan:
   - `window.renderFrameAt(t)` — menggambar frame untuk detik `t` (deterministik,
     murni fungsi dari `t`), dan
-  - `window.setRenderPhotos([dataUrl, …])`.
+  - `window.setRenderPhotos([dataUrl, …])` bila template butuh foto.
+- Nama lain untuk fungsi frame juga diterima: `render`, `draw`,
+  `renderFrame`, `drawFrame`, `renderAt`, `drawAt`, `animate`. Template
+  yang hanya menggambar sekali saat dimuat tetap di-render sebagai video
+  statis selama punya `<canvas>`.
 - ZIP tanpa `manifest.json` tetap diterima bila berisi `render.html` /
   `index.html`; dipakai default 1080×1920, 30 fps, dan durasi diisi manual.
 - Aset relatif di dalam ZIP (gambar, CSS, JS) ikut dimuat dengan cara diubah

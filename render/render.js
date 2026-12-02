@@ -13,6 +13,12 @@
  *   5. Bila WebCodecs tidak tersedia, cadangan memakai MediaRecorder
  *      realtime pada canvas (hasil WebM di Chrome/Android, MP4 di Safari).
  *
+ * Toleransi template: renderFrameAt boleh bernama lain (render, draw,
+ * renderFrame, drawFrame, renderAt, drawAt, animate); template yang hanya
+ * menggambar sekali saat dimuat tetap di-render sebagai video statis bila
+ * punya <canvas>; setRenderPhotos boleh tidak ada bila template tidak
+ * butuh foto.
+ *
  * Tidak ada fetch ke server mana pun setelah halaman dimuat. Library
  * vendor/jszip.min.js (JSZip 3.10.1, MIT/GPL) dan vendor/mp4-muxer.js
  * (mp4-muxer, MIT) dimuat lokal dari folder yang sama.
@@ -259,15 +265,24 @@
     '<script>',
     '(function(){',
     '  var canvasOf=function(){return document.querySelector("canvas");};',
+    '  var FRAME_ALIASES=["render","draw","renderFrame","drawFrame","renderAt","drawAt","animate"];',
+    '  var frameFnName="";',
+    '  var resolveFrameFn=function(){',
+    '    if(typeof window.renderFrameAt==="function"){frameFnName="renderFrameAt";return window.renderFrameAt;}',
+    '    for(var i=0;i<FRAME_ALIASES.length;i++){var n=FRAME_ALIASES[i];if(typeof window[n]==="function"){frameFnName=n;return window[n];}}',
+    '    frameFnName="";return null;',
+    '  };',
     '  var settle=function(){return new Promise(function(r){var done=false;var to=setTimeout(function(){if(!done){done=true;r();}},50);try{requestAnimationFrame(function(){requestAnimationFrame(function(){if(!done){done=true;clearTimeout(to);r();}});});}catch(e){}});};',
     '  window.addEventListener("message",function(ev){',
     '    var d=ev.data||{};',
     '    if(!d||typeof d.type!=="string"||d.type.indexOf("lj-render-")!==0)return;',
     '    if(d.type==="lj-render-ping"){',
-    '      parent.postMessage({type:"lj-render-ready",hasRenderFrameAt:typeof window.renderFrameAt==="function",hasSetRenderPhotos:typeof window.setRenderPhotos==="function"},"*");',
+    '      var fn=resolveFrameFn();',
+    '      parent.postMessage({type:"lj-render-ready",hasRenderFrameAt:!!fn,frameFnName:frameFnName,hasSetRenderPhotos:typeof window.setRenderPhotos==="function",hasCanvas:!!canvasOf()},"*");',
     '      return;',
     '    }',
     '    if(d.type==="lj-render-photos"){',
+    '      if(typeof window.setRenderPhotos!=="function"){parent.postMessage({type:"lj-render-photos-ok",id:d.id,skipped:true},"*");return;}',
     '      try{var p=window.setRenderPhotos(d.photos||[]);Promise.resolve(p).then(function(){parent.postMessage({type:"lj-render-photos-ok",id:d.id},"*");},function(e){parent.postMessage({type:"lj-render-error",id:d.id,message:String(e&&e.message||e)},"*");});}',
     '      catch(e){parent.postMessage({type:"lj-render-error",id:d.id,message:String(e&&e.message||e)},"*");}',
     '      return;',
@@ -275,7 +290,8 @@
     '    if(d.type==="lj-render-frame"){',
     '      (async function(){',
     '        try{',
-    '          await window.renderFrameAt(d.t);',
+    '          var fn=resolveFrameFn();',
+    '          if(fn){await fn(d.t);}',
     '          await settle();',
     '          if(!d.capture){parent.postMessage({type:"lj-render-frame-ok",id:d.id},"*");return;}',
     '          var c=canvasOf();',
@@ -409,12 +425,26 @@
     postToFrame({ type: 'lj-render-ping' });
     var info = await ready;
     state.hooks = info;
-    if (!info.hasRenderFrameAt || !info.hasSetRenderPhotos) {
-      throw new Error('Template tidak menyediakan window.renderFrameAt(t) dan window.setRenderPhotos([foto]) sebagai fungsi. ' +
-        'Yang terdeteksi: renderFrameAt=' + (info.hasRenderFrameAt ? 'ada' : 'tidak ada') +
-        ', setRenderPhotos=' + (info.hasSetRenderPhotos ? 'ada' : 'tidak ada') + '.');
+    if (info.frameFnName && info.frameFnName !== 'renderFrameAt') {
+      log('Template memakai fungsi ' + info.frameFnName + ' sebagai renderFrameAt.');
     }
-    await sendPhotosToFrame();
+    if (!info.hasRenderFrameAt) {
+      if (info.hasCanvas) {
+        log('Template tidak menyediakan renderFrameAt — memakai gambar statis dari canvas untuk semua frame.');
+      } else {
+        throw new Error('Template tidak menyediakan fungsi gambar frame. ' +
+          'Yang terdeteksi: renderFrameAt=tidak ada, setRenderPhotos=' + (info.hasSetRenderPhotos ? 'ada' : 'tidak ada') +
+          ', canvas=' + (info.hasCanvas ? 'ada' : 'tidak ada') + '. ' +
+          'Tambahkan ke template: window.renderFrameAt = function (t) { /* gambar frame detik t ke canvas */ }; ' +
+          '(nama lain yang diterima: render, draw, renderFrame, drawFrame, renderAt, drawAt, animate). ' +
+          'Template yang hanya menggambar sekali saat dimuat tetap bisa di-render sebagai video statis bila punya <canvas>.');
+      }
+    }
+    if (info.hasSetRenderPhotos) {
+      await sendPhotosToFrame();
+    } else if (state.manifest.photoLabels.length) {
+      log('Peringatan: template tidak menyediakan setRenderPhotos — foto tidak bisa diterapkan ke template ini.');
+    }
     await requestFrame(0, false, 1); // gambar frame awal untuk preview
   }
 
