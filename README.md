@@ -25,8 +25,9 @@ Halaman utama (`/`) dan `/render/` menampilkan tool yang sama.
   frame untuk detik `t` — dan `window.setRenderPhotos([dataUrl, …])`.
 - ZIP tanpa `manifest.json` tetap diterima; dipakai default 1080×1920,
   30 fps, durasi diisi manual.
-- Batasan: durasi maks. 300 detik, total frame maks. 18.000, ukuran canvas
-  64–2160 px per sisi, foto maks. 12.
+- Tidak ada batasan buatan: durasi, fps, ukuran canvas, dan jumlah foto
+  mengikuti manifest; yang membatasi hanya kemampuan perangkat dan
+  encoder-nya.
 
 Lihat `render/README.md` untuk arsitektur lengkapnya.
 

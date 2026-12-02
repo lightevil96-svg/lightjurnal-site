@@ -20,12 +20,11 @@
 (function () {
   'use strict';
 
-  var MAX_DURATION = 300;      // detik, sama dengan batas bot .render
-  var MAX_FPS = 120;
-  var MAX_FRAMES = 18000;
-  var MIN_DIM = 64;
-  var MAX_DIM = 2160;
-  var MAX_PHOTOS = 12;
+  // Tidak ada batasan buatan: durasi, fps, ukuran canvas, jumlah frame,
+  // dan jumlah foto mengikuti manifest apa adanya. Yang membatasi hanya
+  // kemampuan perangkat (memori, CPU/GPU) dan encoder-nya. Satu-satunya
+  // pemeriksaan di sini adalah validitas teknis: angka harus berhingga
+  // dan positif, kalau tidak halaman tidak bisa menggambar apa-apa.
   var FRAME_TIMEOUT_MS = 20000;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -184,27 +183,23 @@
         zipPaths.filter(function (p) { return /\.html?$/i.test(p); })[0] || '';
     }
     if (!entry) throw new Error('Entry HTML tidak ditemukan di ZIP (cari render.html / index.html).');
-    if (!Number.isFinite(width) || width < MIN_DIM || width > MAX_DIM) {
-      throw new Error('manifest.json: width harus ' + MIN_DIM + '–' + MAX_DIM + ' px (terbaca: ' + m.width + ').');
+    if (!Number.isFinite(width) || width <= 0) {
+      throw new Error('manifest.json: width harus angka positif (terbaca: ' + m.width + ').');
     }
-    if (!Number.isFinite(height) || height < MIN_DIM || height > MAX_DIM) {
-      throw new Error('manifest.json: height harus ' + MIN_DIM + '–' + MAX_DIM + ' px (terbaca: ' + m.height + ').');
+    if (!Number.isFinite(height) || height <= 0) {
+      throw new Error('manifest.json: height harus angka positif (terbaca: ' + m.height + ').');
     }
-    if (!Number.isFinite(fps) || fps < 1 || fps > MAX_FPS) {
-      throw new Error('manifest.json: fps harus 1–' + MAX_FPS + ' (terbaca: ' + (m.fps || m.fps_default) + ').');
+    if (!Number.isFinite(fps) || fps <= 0) {
+      throw new Error('manifest.json: fps harus angka positif (terbaca: ' + (m.fps || m.fps_default) + ').');
     }
-    if (!Number.isFinite(duration) || duration <= 0 || duration > MAX_DURATION) {
-      throw new Error('manifest.json: duration harus 0–' + MAX_DURATION + ' detik (terbaca: ' + (m.duration || m.duration_seconds) + ').');
+    if (!Number.isFinite(duration) || duration <= 0) {
+      throw new Error('manifest.json: duration harus angka positif (terbaca: ' + (m.duration || m.duration_seconds) + ').');
     }
     var frames = Math.round(duration * fps);
-    if (frames > MAX_FRAMES) {
-      throw new Error('Total frame ' + frames.toLocaleString('id-ID') + ' melebihi batas ' + MAX_FRAMES.toLocaleString('id-ID') + '. Turunkan fps atau durasi di manifest.');
-    }
 
     var descs = m.photoDescriptions || m.photo_descriptions || m.photos || [];
     var required = Number(m.requiredPhotos || m.required_photos);
     if (!Number.isFinite(required) || required < 0) required = Array.isArray(descs) ? descs.length : 0;
-    required = Math.min(required, MAX_PHOTOS);
     var labels = [];
     for (var i = 0; i < required; i++) {
       var d = Array.isArray(descs) ? descs[i] : null;
@@ -572,7 +567,7 @@
       state.entryHtml = injectBridge(await inlineZipAssets(entryHtmlRaw, eDir));
       state.entryPath = entryPath;
       var dur = Number($('opt-duration').value) || 5;
-      dur = Math.max(1, Math.min(MAX_DURATION, dur));
+      dur = Math.max(1, dur);
       state.manifest = {
         id: 'tanpa-manifest', title: file.name.replace(/\.zip$/i, ''),
         entry: entryPath, width: 1080, height: 1920, fps: 30, duration: dur,
@@ -974,7 +969,7 @@
     $('opt-quality').addEventListener('change', updateScaleNote);
     $('opt-duration').addEventListener('change', function () {
       if (!state.manifest || state.manifest.id !== 'tanpa-manifest') return;
-      var dur = Math.max(1, Math.min(MAX_DURATION, Number($('opt-duration').value) || 5));
+      var dur = Math.max(1, Number($('opt-duration').value) || 5);
       state.manifest.duration = dur;
       state.manifest.frames = Math.round(dur * state.manifest.fps);
       state.outDuration = dur;

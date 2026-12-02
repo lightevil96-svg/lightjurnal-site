@@ -99,3 +99,40 @@ test("corrupt ZIP shows an actionable error instead of a fake success", async ({
   await expect(page.locator("#zip-error")).not.toBeEmpty();
   await expect(page.locator("#btn-render")).toBeDisabled();
 });
+
+test("manifest di atas batas lama (600 detik, 6000 frame) diterima tanpa batasan", async ({ page }) => {
+  // ZIP dirakit di dalam halaman dengan JSZip yang sama dipakai render.js —
+  // durasi 600 detik dan 6000 frame dulu ditolak batas 300 detik / 18000 frame.
+  const zipB64 = await page.evaluate(async () => {
+    const zip = new JSZip();
+    zip.file("manifest.json", JSON.stringify({
+      id: "tes-tanpa-batas",
+      title: "Template Tanpa Batas",
+      entry: "render.html",
+      width: 160,
+      height: 240,
+      fps: 10,
+      duration: 600,
+      photoDescriptions: ["Foto contoh"]
+    }));
+    zip.file(
+      "render.html",
+      "<!doctype html><canvas id=c width=160 height=240></canvas><script>" +
+      "window.renderFrameAt=function(t){var c=document.getElementById('c').getContext('2d');" +
+      "c.fillStyle='hsl('+((t*20)%360)+',70%,50%)';c.fillRect(0,0,160,240);};" +
+      "window.setRenderPhotos=function(){};<\/script>"
+    );
+    return await zip.generateAsync({ type: "base64" });
+  });
+  await page.locator("#zip-input").setInputFiles({
+    name: "tanpa-batas.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from(zipB64, "base64")
+  });
+  await expect(page.locator("#manifest-info")).toBeVisible();
+  await expect(page.locator("#manifest-kv")).toContainText("Template Tanpa Batas");
+  await expect(page.locator("#manifest-kv")).toContainText("10 mnt");
+  await expect(page.locator("#manifest-kv")).toContainText("6.000");
+  await expect(page.locator("#zip-error")).toBeEmpty();
+  await expect(page.locator("#btn-render")).toBeEnabled();
+});

@@ -41,7 +41,7 @@
       <p class="hint">Satu ZIP berisi manifest.json dan render.html (boleh di dalam satu folder). ZIP tanpa manifest tetap bisa dipakai — isi durasi manual di langkah 2.</p>
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih file ZIP animasi">
         <strong>Ketuk untuk memilih file .zip</strong>
-        <span>atau seret ZIP ke sini · maks. 300 detik, maks. 18.000 frame, foto maks. 12</span>
+        <span>atau seret ZIP ke sini</span>
       </div>
       <input id="zip-input" type="file" accept=".zip,application/zip" hidden>
       <p class="file-meta" id="zip-meta">Belum ada ZIP dipilih.</p>
@@ -50,7 +50,7 @@
         <dl class="kv" id="manifest-kv"></dl>
         <div class="grid cols-3" id="manifest-overrides" hidden>
           <label class="field">Durasi (detik)
-            <input type="number" id="opt-duration" min="1" max="300" step="0.1" value="5">
+            <input type="number" id="opt-duration" min="1" step="0.1" value="5">
             <span class="note">ZIP ini tanpa manifest, jadi durasi diisi manual.</span>
           </label>
         </div>
@@ -141,9 +141,9 @@
         <p>File hanya dibaca di memori browser perangkatmu dan tidak dikirim ke mana pun — halaman ini tidak memanggil API apa pun. Template dijalankan di iframe <code>sandbox</code> tanpa akses ke data situs ini. Tetap render hanya ZIP dari sumber yang kamu percaya, seperti halnya membuka file HTML dari orang lain.</p>
       </details>
       <details class="faq">
-        <summary>Batasan</summary>
+        <summary>Yang perlu diketahui</summary>
         <ul>
-          <li>Durasi maks. 300 detik, total frame maks. 18.000, ukuran canvas 64–2160 px per sisi, foto maks. 12.</li>
+          <li>Tidak ada batasan buatan: durasi, fps, ukuran canvas, dan jumlah foto mengikuti manifest apa adanya. Yang membatasi hanya kemampuan perangkatmu (memori, CPU/GPU) dan encoder H.264-nya — video yang sangat panjang atau besar akan makan waktu dan memori lebih banyak.</li>
           <li>Template harus deterministik per waktu (<code>renderFrameAt(t)</code> murni fungsi dari <code>t</code>); animasi yang bergantung pada jam berjalan tidak akan terekam dengan benar.</li>
           <li>Audio dari ZIP di-mux sebagai AAC bila perangkat mendukung AudioEncoder; bila tidak, video tetap jadi dan audionya bisa diunduh terpisah sebagai WAV dari halaman hasil.</li>
         </ul>

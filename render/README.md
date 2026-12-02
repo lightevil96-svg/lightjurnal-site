@@ -29,8 +29,9 @@ Format yang sama dengan `.render` Alvareth-Bot:
 - Aset relatif di dalam ZIP (gambar, CSS, JS) ikut dimuat dengan cara diubah
   jadi data URL sebelum masuk iframe.
 
-Batasan: durasi maks. 300 detik, total frame maks. 18.000, ukuran canvas
-64–2160 px per sisi, foto maks. 12.
+Tidak ada batasan buatan: durasi, fps, ukuran canvas, dan jumlah foto
+mengikuti manifest; yang membatasi hanya kemampuan perangkat dan
+encoder-nya.
 
 ## Cara kerja (arsitektur)
 
