@@ -416,8 +416,11 @@
 
   async function loadTemplateIntoFrame() {
     frameEl = $('stage-frame');
-    $('stage-empty').hidden = true;
-    frameEl.hidden = false;
+    // Preview sengaja TIDAK ditampilkan saat ZIP dimuat — stage tetap
+    // tersembunyi sampai tombol Preview ditekan (lihat startPreview).
+    // Iframe tetap dimuat di latar agar template siap saat dibutuhkan.
+    $('stage-empty').hidden = false;
+    frameEl.hidden = true;
     // Ukuran iframe = ukuran template (diskalakan via CSS agar muat di kartu).
     var stage = $('stage');
     var stageW = Math.min(340, stage.clientWidth || 340);
@@ -471,7 +474,9 @@
     } else if (state.manifest.photoLabels.length) {
       log('Peringatan: template tidak menyediakan setRenderPhotos — foto tidak bisa diterapkan ke template ini.');
     }
-    await requestFrame(0, false, 1); // gambar frame awal untuk preview
+    // Frame awal TIDAK digambar di sini: preview baru muncul saat tombol
+    // Preview ditekan (startPreview), dan render menggambar frame-nya
+    // sendiri saat berjalan.
   }
 
   /* ---------------- memuat ZIP ---------------- */
@@ -642,7 +647,7 @@
     await loadTemplateIntoFrame();
     $('btn-preview').disabled = false;
     $('btn-render').disabled = false;
-    setStatus('Template siap. Preview di kiri; tekan Render untuk membuat MP4.', 'ok');
+    setStatus('Template siap. Tekan ▶ Preview untuk melihat animasi, atau Render untuk membuat MP4.', 'ok');
     log('Template siap: ' + state.manifest.title + ' — ' + state.manifest.width + '×' + state.manifest.height +
       ' @ ' + state.manifest.fps + ' fps, ' + fmtTime(state.manifest.duration) + '.');
   }
@@ -652,6 +657,10 @@
   async function startPreview() {
     if (state.previewing) { stopPreview(); return; }
     if (!state.manifest) return;
+    // Baru di sini preview dimunculkan: stage ditampilkan saat tombol
+    // Preview ditekan, bukan saat ZIP dimuat.
+    $('stage-empty').hidden = true;
+    frameEl.hidden = false;
     state.previewing = true;
     $('btn-preview').textContent = '⏸ Berhenti preview';
     $('btn-render').disabled = true;

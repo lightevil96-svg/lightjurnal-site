@@ -62,6 +62,17 @@ test("fixture ZIP loads, photo slot appears, preview runs to the end", async ({ 
   await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
 });
 
+test("preview tidak muncul saat ZIP dimuat; baru muncul setelah tombol Preview ditekan", async ({ page }) => {
+  await loadFixture(page);
+  await expect(page.locator("#stage-frame")).toBeHidden();
+  await expect(page.locator("#stage-empty")).toBeVisible();
+  await expect(page.locator("#stage-empty")).toContainText("Tekan ▶ Preview");
+  await page.locator("#btn-preview").click();
+  await expect(page.locator("#stage-frame")).toBeVisible();
+  await expect(page.locator("#stage-empty")).toBeHidden();
+  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+});
+
 test("fixture ZIP renders to a downloadable video, or reports the real engine limit", async ({ page }) => {
   await loadFixture(page);
   await page.locator(".photo-slot input[type=file]").setInputFiles({
