@@ -13,7 +13,7 @@ Halaman utama (`/`) dan `/render/` menampilkan tool yang sama.
 
 1. Buka situsnya, pilih file `.zip` template animasi.
 2. Isi slot foto bila template memintanya.
-3. Tekan **Preview** untuk memeriksa animasi, lalu **Render jadi MP4**.
+3. Tekan **Render jadi MP4**.
 4. Unduh hasilnya dari halaman yang sama.
 
 ## Format ZIP yang didukung

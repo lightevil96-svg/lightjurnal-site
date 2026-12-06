@@ -10,7 +10,7 @@ mengunggah file apa pun.
 
 1. Buka situsnya, pilih file `.zip` template.
 2. Isi slot foto bila template memintanya.
-3. Tekan **Preview** untuk memeriksa animasi, lalu **Render jadi MP4**.
+3. Tekan **Render jadi MP4**.
 4. Unduh hasilnya dari halaman yang sama.
 
 ## Format ZIP yang didukung
@@ -77,7 +77,6 @@ npm test -- tests/render.spec.js
 
 `tests/render.spec.js` memakai fixture ZIP template 160×240, 10 fps, 2 detik,
 1 foto yang disematkan sebagai base64 di dalam spec (agar repo tetap berisi
-file UTF-8 saja): memuat ZIP, mengisi foto, menjalankan preview sampai selesai,
-lalu mencoba render penuh. Render penuh diterima dalam dua hasil — video
+file UTF-8 saja): memuat ZIP, mengisi foto, lalu mencoba render penuh. Render penuh diterima dalam dua hasil — video
 berhasil diunduh, atau halaman melaporkan batas engine perangkat dengan jujur —
 karena dukungan encoder H.264 berbeda-beda antar build Chromium.

@@ -56,8 +56,6 @@
     hooks: null,          // { renderFrameAt, setRenderPhotos }
     cancelled: false,
     rendering: false,
-    previewing: false,
-    previewTimer: 0,
     resultUrl: '',
     audioCtx: null
   };
@@ -416,19 +414,10 @@
 
   async function loadTemplateIntoFrame() {
     frameEl = $('stage-frame');
-    // Preview sengaja TIDAK ditampilkan saat ZIP dimuat — stage tetap
-    // tersembunyi sampai tombol Preview ditekan (lihat startPreview).
-    // Iframe tetap dimuat di latar agar template siap saat dibutuhkan.
-    $('stage-empty').hidden = false;
+    // Tanpa fitur preview, iframe template tetap tersembunyi selamanya:
+    // render menggambar frame lewat bridge, hasilnya tampil di video
+    // hasil, bukan di stage.
     frameEl.hidden = true;
-    // Ukuran iframe = ukuran template (diskalakan via CSS agar muat di kartu).
-    var stage = $('stage');
-    var stageW = Math.min(340, stage.clientWidth || 340);
-    var scaleCss = stageW / state.manifest.width;
-    frameEl.style.width = state.manifest.width + 'px';
-    frameEl.style.height = state.manifest.height + 'px';
-    frameEl.style.transform = 'scale(' + scaleCss + ')';
-    stage.style.aspectRatio = state.manifest.width + ' / ' + state.manifest.height;
 
     // srcdoc (bukan blob URL): iframe sandbox opaque-origin tidak bisa
     // fetch blob URL milik origin halaman, sementara srcdoc dimuat inline.
@@ -474,9 +463,8 @@
     } else if (state.manifest.photoLabels.length) {
       log('Peringatan: template tidak menyediakan setRenderPhotos — foto tidak bisa diterapkan ke template ini.');
     }
-    // Frame awal TIDAK digambar di sini: preview baru muncul saat tombol
-    // Preview ditekan (startPreview), dan render menggambar frame-nya
-    // sendiri saat berjalan.
+    // Frame awal TIDAK digambar di sini: tanpa preview, frame hanya
+    // digambar saat render berjalan.
   }
 
   /* ---------------- memuat ZIP ---------------- */
@@ -645,44 +633,10 @@
     showManifestInfo();
     buildPhotoSlots();
     await loadTemplateIntoFrame();
-    $('btn-preview').disabled = false;
     $('btn-render').disabled = false;
-    setStatus('Template siap. Tekan ▶ Preview untuk melihat animasi, atau Render untuk membuat MP4.', 'ok');
+    setStatus('Template siap. Tekan Render untuk membuat MP4.', 'ok');
     log('Template siap: ' + state.manifest.title + ' — ' + state.manifest.width + '×' + state.manifest.height +
       ' @ ' + state.manifest.fps + ' fps, ' + fmtTime(state.manifest.duration) + '.');
-  }
-
-  /* ---------------- preview ---------------- */
-
-  async function startPreview() {
-    if (state.previewing) { stopPreview(); return; }
-    if (!state.manifest) return;
-    // Baru di sini preview dimunculkan: stage ditampilkan saat tombol
-    // Preview ditekan, bukan saat ZIP dimuat.
-    $('stage-empty').hidden = true;
-    frameEl.hidden = false;
-    state.previewing = true;
-    $('btn-preview').textContent = '⏸ Berhenti preview';
-    $('btn-render').disabled = true;
-    var t0 = performance.now();
-    log('Preview diputar (realtime).');
-    function tick() {
-      if (!state.previewing) return;
-      var t = (performance.now() - t0) / 1000;
-      if (t >= state.outDuration) { stopPreview(); setStatus('Preview selesai (' + fmtTime(state.outDuration) + ').', 'ok'); return; }
-      requestFrame(t, false, 1).catch(function (e) { stopPreview(); showError('render-error', e.message); });
-      setStatus('Preview ' + t.toFixed(1) + ' / ' + state.outDuration.toFixed(1) + ' dtk — klik Berhenti untuk menghentikan.');
-      // setTimeout (bukan rAF) agar preview tetap jalan saat tab/headless
-      // tidak memproduksi frame compositor.
-      state.previewTimer = setTimeout(tick, 50);
-    }
-    tick();
-  }
-  function stopPreview() {
-    state.previewing = false;
-    clearTimeout(state.previewTimer);
-    $('btn-preview').textContent = '▶ Preview';
-    $('btn-render').disabled = false;
   }
 
   /* ---------------- audio ---------------- */
@@ -930,14 +884,12 @@
       showError('render-error', 'Perangkat ini tidak mendukung render video di browser.');
       return;
     }
-    stopPreview();
     state.rendering = true;
     state.cancelled = false;
     showError('render-error', '');
     $('render-result').hidden = true;
     if (state.resultUrl) { URL.revokeObjectURL(state.resultUrl); state.resultUrl = ''; }
     $('btn-render').disabled = true;
-    $('btn-preview').disabled = true;
     $('btn-cancel').disabled = false;
     setProgress(0);
     var t0 = performance.now();
@@ -999,7 +951,6 @@
     } finally {
       state.rendering = false;
       $('btn-render').disabled = false;
-      $('btn-preview').disabled = false;
       $('btn-cancel').disabled = true;
     }
   }
@@ -1041,9 +992,8 @@
       state.totalFrames = state.manifest.frames;
       showManifestInfo();
     });
-    $('btn-preview').addEventListener('click', function () { startPreview().catch(function (e) { showError('render-error', e.message); }); });
     $('btn-render').addEventListener('click', runRender);
-    $('btn-cancel').addEventListener('click', function () { state.cancelled = true; stopPreview(); });
+    $('btn-cancel').addEventListener('click', function () { state.cancelled = true; });
   }
 
   async function handleZipFile(file) {
@@ -1051,8 +1001,6 @@
       showError('zip-error', 'File harus .zip (terima: ' + file.name + ').');
       return;
     }
-    stopPreview();
-    $('btn-preview').disabled = true;
     $('btn-render').disabled = true;
     $('render-result').hidden = true;
     try {

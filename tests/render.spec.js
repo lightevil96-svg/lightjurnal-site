@@ -38,15 +38,29 @@ async function loadFixture(page) {
   await expect(page.locator("#btn-render")).toBeEnabled();
 }
 
+// Render sampai selesai (video terunduh) atau halaman melaporkan batas
+// engine perangkat dengan jujur — keduanya diterima, asalkan salah
+// satunya benar-benar terjadi (bukan diam tanpa status).
+async function expectRenderCompletes(page) {
+  await page.locator("#btn-render").click();
+  await expect
+    .poll(async () => {
+      if (await page.locator("#render-result").isVisible()) return "done";
+      const err = await page.locator("#render-error").textContent();
+      if (err && err.trim()) return "error";
+      return "waiting";
+    }, { timeout: 120000 })
+    .not.toBe("waiting");
+}
+
 test("render page loads and reports device capabilities", async ({ page }) => {
   await expect(page.locator("h1")).toContainText("ZIP animasi jadi MP4");
   await expect(page.locator("#cap-badges")).not.toContainText("Memeriksa");
   await expect(page.locator("#cap-badges")).toContainText("tanpa server");
   await expect(page.locator("#btn-render")).toBeDisabled();
-  await expect(page.locator("#btn-preview")).toBeDisabled();
 });
 
-test("fixture ZIP loads, photo slot appears, preview runs to the end", async ({ page }) => {
+test("fixture ZIP loads, photo slot appears, render runs", async ({ page }) => {
   await loadFixture(page);
   await expect(page.locator(".photo-slot")).toHaveCount(1);
   await expect(page.locator(".photo-slot")).toContainText("Foto contoh");
@@ -58,20 +72,9 @@ test("fixture ZIP loads, photo slot appears, preview runs to the end", async ({ 
   });
   await expect(page.locator(".photo-slot .ph-state.done")).toContainText("foto.png");
 
-  await page.locator("#btn-preview").click();
-  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+  await expectRenderCompletes(page);
 });
 
-test("preview tidak muncul saat ZIP dimuat; baru muncul setelah tombol Preview ditekan", async ({ page }) => {
-  await loadFixture(page);
-  await expect(page.locator("#stage-frame")).toBeHidden();
-  await expect(page.locator("#stage-empty")).toBeVisible();
-  await expect(page.locator("#stage-empty")).toContainText("Tekan ▶ Preview");
-  await page.locator("#btn-preview").click();
-  await expect(page.locator("#stage-frame")).toBeVisible();
-  await expect(page.locator("#stage-empty")).toBeHidden();
-  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
-});
 
 test("fixture ZIP renders to a downloadable video, or reports the real engine limit", async ({ page }) => {
   await loadFixture(page);
@@ -80,18 +83,7 @@ test("fixture ZIP renders to a downloadable video, or reports the real engine li
     mimeType: "image/png",
     buffer: RED_PNG
   });
-  await page.locator("#btn-render").click();
-  // VideoEncoder H.264 tersedia di sebagian besar Chrome desktop/Android,
-  // tapi tidak di semua build Chromium headless. Kedua hasil diterima,
-  // asalkan salah satunya benar-benar terjadi (bukan diam tanpa status).
-  await expect
-    .poll(async () => {
-      if (await page.locator("#render-result").isVisible()) return "done";
-      const err = await page.locator("#render-error").textContent();
-      if (err && err.trim()) return "error";
-      return "waiting";
-    }, { timeout: 120000 })
-    .not.toBe("waiting");
+  await expectRenderCompletes(page);
   if (await page.locator("#render-result").isVisible()) {
     const href = await page.locator("#result-download").getAttribute("href");
     expect(href).toMatch(/^blob:/);
@@ -99,6 +91,15 @@ test("fixture ZIP renders to a downloadable video, or reports the real engine li
     expect(name).toMatch(/^tes-render_160x240_10fps\.(mp4|webm)$/);
     await expect(page.locator("#result-video")).toHaveAttribute("src", href);
   }
+});
+
+test("tidak ada lagi tombol/stage preview setelah ZIP dimuat", async ({ page }) => {
+  await loadFixture(page);
+  await expect(page.locator("#btn-preview")).toHaveCount(0);
+  await expect(page.locator("#stage-frame")).toBeHidden();
+  // Render tetap jalan tanpa preview: progress + status tetap terlihat.
+  await expect(page.locator("#progress-bar")).toBeVisible();
+  await expect(page.locator("#render-status")).toBeVisible();
 });
 
 test("corrupt ZIP shows an actionable error instead of a fake success", async ({ page }) => {
@@ -136,7 +137,7 @@ function hueFrameScript(fnName) {
   );
 }
 
-test("template dengan fungsi render (alias renderFrameAt) bisa di-preview", async ({ page }) => {
+test("template dengan fungsi render (alias renderFrameAt) bisa di-render", async ({ page }) => {
   await loadInlineZip(page, {
     id: "tes-alias", title: "Template Alias", entry: "render.html",
     width: 160, height: 240, fps: 10, duration: 2, photoDescriptions: []
@@ -145,8 +146,7 @@ test("template dengan fungsi render (alias renderFrameAt) bisa di-preview", asyn
   await expect(page.locator("#manifest-kv")).toContainText("Template Alias");
   await expect(page.locator("#zip-error")).toBeEmpty();
   await expect(page.locator("#btn-render")).toBeEnabled();
-  await page.locator("#btn-preview").click();
-  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+  await expectRenderCompletes(page);
 });
 
 test("template tanpa fungsi frame tapi punya canvas tetap di-render statis", async ({ page }) => {
@@ -162,8 +162,7 @@ test("template tanpa fungsi frame tapi punya canvas tetap di-render statis", asy
   await expect(page.locator("#manifest-kv")).toContainText("Template Statis");
   await expect(page.locator("#zip-error")).toBeEmpty();
   await expect(page.locator("#btn-render")).toBeEnabled({ timeout: 15000 });
-  await page.locator("#btn-preview").click();
-  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+  await expectRenderCompletes(page);
 });
 
 test("template tanpa setRenderPhotos tetap dimuat; foto hanya diperingatkan", async ({ page }) => {
@@ -201,8 +200,7 @@ test("renderFrameAt yang dideklarasikan dengan const tetap terdeteksi", async ({
   await expect(page.locator("#manifest-kv")).toContainText("Template Const");
   await expect(page.locator("#zip-error")).toBeEmpty();
   await expect(page.locator("#btn-render")).toBeEnabled();
-  await page.locator("#btn-preview").click();
-  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+  await expectRenderCompletes(page);
 });
 
 test("renderFrameAt yang didefinisikan belakangan (async) tetap ditunggu", async ({ page }) => {
@@ -220,8 +218,7 @@ test("renderFrameAt yang didefinisikan belakangan (async) tetap ditunggu", async
   await expect(page.locator("#manifest-kv")).toContainText("Template Lambat");
   await expect(page.locator("#zip-error")).toBeEmpty();
   await expect(page.locator("#btn-render")).toBeEnabled();
-  await page.locator("#btn-preview").click();
-  await expect(page.locator("#render-status")).toContainText("Preview selesai", { timeout: 15000 });
+  await expectRenderCompletes(page);
 });
 
 test("manifest di atas batas lama (600 detik, 6000 frame) diterima tanpa batasan", async ({ page }) => {

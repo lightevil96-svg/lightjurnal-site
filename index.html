@@ -23,6 +23,7 @@
   <div class="wrap">
     <header class="topbar">
       <span class="brand">Render Animasi<small>CLIENT-SIDE · MP4</small></span>
+      <a class="back" href="/game/obby/">Main Obby</a>
     </header>
 
     <h1>ZIP animasi jadi MP4, di perangkatmu sendiri</h1>
@@ -92,15 +93,11 @@
         </label>
       </div>
       <div class="row" style="margin-top:14px">
-        <button class="btn-secondary" id="btn-preview" disabled>▶ Preview</button>
         <button class="btn-primary" id="btn-render" disabled>Render jadi MP4</button>
         <button class="btn-danger" id="btn-cancel" disabled>Batalkan</button>
       </div>
       <div class="stage-wrap" style="margin-top:16px">
-        <div class="stage" id="stage">
-          <div class="stage-empty" id="stage-empty">Tekan ▶ Preview untuk melihat animasi di sini.</div>
-          <iframe id="stage-frame" title="Preview animasi" sandbox="allow-scripts" hidden></iframe>
-        </div>
+        <iframe id="stage-frame" title="Template animasi" sandbox="allow-scripts" hidden></iframe>
         <div class="stage-side">
           <div class="progress" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><span id="progress-fill"></span></div>
           <p class="status" id="render-status" aria-live="polite">Siap.</p>

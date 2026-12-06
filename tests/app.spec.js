@@ -12,7 +12,6 @@ test("homepage is the render tool", async ({ page }) => {
   await expect(page.locator("#dropzone")).toBeVisible();
   await expect(page.locator("#zip-input")).toBeAttached();
   await expect(page.locator("#btn-render")).toBeDisabled();
-  await expect(page.locator("#btn-preview")).toBeDisabled();
   await expect(page.locator("#cap-badges")).not.toBeEmpty();
 });
 
