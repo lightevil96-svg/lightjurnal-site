@@ -104,7 +104,8 @@
           <div class="log" id="render-log" aria-live="off"></div>
           <div class="result" id="render-result" hidden>
             <h3 style="margin:14px 0 8px;font-size:15px">Hasil render</h3>
-            <video id="result-video" controls playsinline></video>
+            <video id="result-video" controls playsinline muted loop preload="auto"></video>
+            <p class="hint" id="result-preview-note">Preview diputar otomatis tanpa suara dan berulang — ketuk video untuk menjeda, nyalakan suara lewat kontrol video.</p>
             <p class="file-meta" id="result-meta"></p>
             <a class="btn-primary dl" id="result-download" href="#" download style="display:inline-block;text-decoration:none;padding:11px 18px;border-radius:9px">Unduh MP4</a>
             <a class="btn-secondary dl" id="result-audio-dl" href="#" download hidden style="display:inline-block;text-decoration:none;padding:11px 18px;border-radius:9px;margin-left:8px">Unduh audio (WAV)</a>

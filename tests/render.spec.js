@@ -90,6 +90,12 @@ test("fixture ZIP renders to a downloadable video, or reports the real engine li
     const name = await page.locator("#result-download").getAttribute("download");
     expect(name).toMatch(/^tes-render_160x240_10fps\.(mp4|webm)$/);
     await expect(page.locator("#result-video")).toHaveAttribute("src", href);
+    // Preview hasil: diputar otomatis tanpa suara dan berulang.
+    await expect(page.locator("#result-video")).toHaveJSProperty("muted", true);
+    await expect(page.locator("#result-video")).toHaveJSProperty("loop", true);
+    await expect.poll(async () => {
+      return await page.locator("#result-video").evaluate((v) => !v.paused && v.readyState >= 2);
+    }, { timeout: 15000 }).toBe(true);
   }
 });
 

@@ -888,7 +888,14 @@
     state.cancelled = false;
     showError('render-error', '');
     $('render-result').hidden = true;
-    if (state.resultUrl) { URL.revokeObjectURL(state.resultUrl); state.resultUrl = ''; }
+    if (state.resultUrl) {
+      URL.revokeObjectURL(state.resultUrl);
+      state.resultUrl = '';
+      var oldVideo = $('result-video');
+      oldVideo.pause();
+      oldVideo.removeAttribute('src');
+      oldVideo.load();
+    }
     $('btn-render').disabled = true;
     $('btn-cancel').disabled = false;
     setProgress(0);
@@ -916,6 +923,15 @@
       state.resultUrl = URL.createObjectURL(blob);
       var video = $('result-video');
       video.src = state.resultUrl;
+      video.load();
+      video.muted = true;
+      video.loop = true;
+      video.onerror = function () {
+        showError('render-error', 'Video hasil tidak bisa diputar di browser ini — file MP4-nya tetap bisa diunduh lewat tombol di bawah.');
+      };
+      video.play().catch(function () {
+        log('Autoplay preview diblokir browser — tekan play pada video hasil.');
+      });
       var wavOffered = false;
       var wavUrl = '';
       if (audioMix && !audioUsed) {
